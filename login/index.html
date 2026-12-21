@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — Projet Les affûtés</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="auth-main">
+    <section class="auth-card">
+      <h1>Connexion</h1><p>Accède au suivi des preuves de ton équipe.</p>
+      <form class="auth-form" id="login-form">
+        <label>Nom d'utilisateur<input name="name" required autocomplete="username"></label>
+        <label>Mot de passe<input name="password" type="password" required minlength="12" autocomplete="current-password"></label>
+        <button class="form-button" type="submit">Se connecter</button>
+      </form>
+      <p class="auth-message" id="auth-message"></p>
+      <p><a href="/">&larr; Retour au programme</a></p>
+    </section>
+  </main>
+  <script>
+    document.getElementById("login-form").addEventListener("submit",e=>{
+      e.preventDefault();
+      const data=new FormData(e.target);
+      const name=String(data.get("name")).trim();
+      const password=String(data.get("password"));
+      if(password.length<12){document.getElementById("auth-message").textContent="Le mot de passe doit contenir 12 caractères.";return;}
+      const web=["Cocou Fabrice Kpogo","Souhad"];
+      const backend=["David","Darryl","Germain"];
+      const mobile=["Gracia"];
+      const team=web.includes(name)?"Équipe Web":backend.includes(name)?"Équipe Backend":mobile.includes(name)?"Équipe Mobile":"Équipe";
+      localStorage.setItem("les-affutes-auth-v1",JSON.stringify({name,team}));
+      location.href="/";
+    });
+  </script>
+</body>
+</html>

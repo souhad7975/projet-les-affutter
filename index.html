@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Projet Les affûtés — Programme</title>
+  <meta name="description" content="Programme de travail du projet Les affûtés : équipes, tâches, échéances, preuves et suivi.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="in">
+      <b>Projet Les affûtés</b>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-controls="site-sidebar" aria-expanded="false">
+        <span class="menu-icon" aria-hidden="true"></span><span>Menu</span>
+      </button>
+    </div>
+  </header>
+
+  <button type="button" class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Fermer le menu" hidden></button>
+  <aside class="site-sidebar" id="site-sidebar" role="dialog" aria-modal="true" aria-labelledby="sidebar-title" aria-hidden="true">
+    <div class="sidebar-heading">
+      <div><span>Projet Les affûtés</span><strong id="sidebar-title">Navigation</strong></div>
+      <button type="button" class="sidebar-close" id="sidebar-close">Retour</button>
+    </div>
+    <div class="sidebar-account">
+      <a href="/login/" id="auth-link">Connexion</a>
+      <a href="/history/" id="history-link" hidden>Historique</a>
+      <span id="user-label" class="user-label" hidden></span>
+      <button type="button" class="logout-button" id="logout-button" hidden>Déconnexion</button>
+    </div>
+    <nav class="sidebar-links" aria-label="Sections du programme">
+      <a href="#fonctionnement">Fonctionnement</a>
+      <a href="#dates">Dates</a>
+      <a href="#web">Équipe Web</a>
+      <a href="#backend">Équipe Backend</a>
+      <a href="#mobile">Équipe Mobile</a>
+      <a href="#preuves">Preuves</a>
+      <a href="#dependances">Dépendances</a>
+      <a href="#commune">Tâche commune</a>
+      <a href="#suivi">Suivi</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <h1>Projet Les affûtés</h1>
+      <p>Programme de travail des trois équipes, du lundi 21 décembre 2026 au 8 février 2027.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>6</b><span>phases, plus la tâche finale</span></div>
+      <div class="stat"><b id="s-count">25</b><span>tâches d'équipe</span></div>
+      <div class="stat"><b>3</b><span>équipes en parallèle</span></div>
+      <div class="stat"><b id="s-points">685</b><span>points possibles</span></div>
+    </div>
+
+    <div class="panel" id="account-state">Connecte-toi pour envoyer tes preuves. Les données sont conservées sur cet appareil.</div>
+
+    <section id="fonctionnement">
+      <h2>Fonctionnement</h2>
+      <div class="panel">
+        <p><b>Chaque équipe avance à son rythme.</b> Sa tâche suivante se débloque dès que la précédente est terminée. Certaines tâches attendent aussi une tâche d'une autre équipe : c'est indiqué sur chaque carte.</p>
+        <p><b>Points.</b> Terminée à temps : points complets. Terminée après l'échéance : moitié des points. Non terminée après l'échéance : pénalité de la moitié.</p>
+        <p><b>Rôles.</b> Souhad décide du quoi et valide les maquettes. Cocou Fabrice Kpogo pilote le Web. David code le backend et Darryl le relit. Gracia code l'application mobile. Germain contrôle la sécurité.</p>
+      </div>
+      <h3>Pour livrer une tâche</h3>
+      <div class="panel">
+        <ol class="steps">
+          <li>Crée une branche pour cette tâche seulement.</li>
+          <li>Travaille, teste, puis envoie la branche sur Git.</li>
+          <li>Ouvre une demande de fusion vers <code>dev</code>.</li>
+          <li>Après relecture, envoie les preuves depuis la carte de la tâche.</li>
+        </ol>
+        <p>Ne jamais pousser directement sur <code>dev</code> ou <code>main</code> sans relecture.</p>
+      </div>
+    </section>
+
+    <section id="dates">
+      <h2>Dates des phases</h2>
+      <div class="panel">
+        <table class="dates">
+          <tr><th>Phase</th><th>Échéance</th></tr>
+          <tr><td>Phase 1 — Fondations</td><td>21 déc. 2026</td></tr>
+          <tr><td>Phase 2 — Comptes et événements</td><td>28 déc. 2026</td></tr>
+          <tr><td>Phase 3 — Catégories et scan en ligne</td><td>4 janv. 2027</td></tr>
+          <tr><td>Phase 4 — Paiement et scan hors ligne</td><td>11 janv. 2027</td></tr>
+          <tr><td>Phase 5 — Billets et synchronisation</td><td>18 janv. 2027</td></tr>
+          <tr><td>Compléments — Bêta, entrées et confirmations</td><td>25 janv. 2027</td></tr>
+          <tr><td>Tâche finale — Vérification de tout le projet</td><td>8 févr. 2027</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="web"><h2>Équipe Web</h2><p class="lead">Cocou Fabrice Kpogo, co-lead · <span id="cnt-web"></span></p><div id="list-web"></div></section>
+    <section id="backend"><h2>Équipe Backend</h2><p class="lead">David Botcholi · relecture Darryl · <span id="cnt-backend"></span></p><div id="list-backend"></div></section>
+    <section id="mobile"><h2>Équipe Mobile et suivi</h2><p class="lead">Gracia Etoh · <span id="cnt-mobile"></span></p><div id="list-mobile"></div></section>
+
+    <section id="preuves">
+      <h2>Preuves et envoi sur Git</h2>
+      <h3>Règles pour toutes les captures</h3>
+      <div class="panel">
+        <ul>
+          <li>Montrer l'adresse de l'environnement de test.</li>
+          <li>Utiliser des comptes et paiements de test.</li>
+          <li>Flouter mots de passe, clés, cartes et données personnelles.</li>
+          <li>Nommer chaque capture <code>ID-n-description.png</code>.</li>
+        </ul>
+      </div>
+      <h3>Procédure Git pour chaque tâche</h3>
+      <div class="panel">
+        <ol class="steps">
+          <li><code>git checkout dev</code> puis <code>git pull</code></li>
+          <li><code>git checkout -b B2-creation-compte</code></li>
+          <li><code>git add .</code> puis <code>git commit -m "B2 : création de compte"</code></li>
+          <li><code>git push -u origin B2-creation-compte</code></li>
+          <li>Ouvre une demande de fusion vers <code>dev</code>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="dependances">
+      <h2>Dépendances entre équipes</h2>
+      <div class="panel">
+        <ul>
+          <li>W2 attend W1 et B2.</li><li>M2 attend M1 et B2.</li>
+          <li>M6 attend M5 et W3.</li><li>C2 attend B10, W6 et M7.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="commune"><h2>Tâche commune</h2><p class="lead">Responsable du projet · <span id="cnt-commune"></span></p><div id="list-commune"></div></section>
+
+    <section id="suivi">
+      <h2>Suivi</h2>
+      <div class="panel"><p id="progress-label">0 sur 25 tâches terminées.</p></div>
+    </section>
+  </main>
+  <footer>Projet Les affûtés · programme de travail</footer>
+  <script src="/script.js"></script>
+</body>
+</html>
