@@ -17,9 +17,10 @@
       </div>
     </section>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+  <script src="/auth-client.js"></script>
   <script>
     const USERS="les-affutes-users-v1";
-    const AUTH="les-affutes-auth-v1";
     const PROOFS="les-affutes-proofs-v1";
     const DONE="les-affutes-done-v1";
     function read(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch{return d;}}
@@ -27,9 +28,11 @@
     const users=read(USERS,[]);
     const proofs=read(PROOFS,[]);
     const done=read(DONE,{});
-    const session=read(AUTH,null);
-    if(!session){location.href="/login/";}else{
-      const names=["Cocou","David","Darryl","Gracia","Germain","Responsable"];
+    async function initialize(){
+      const sessionResult=await createAffutesClient();
+      const {data:{session},error}=await sessionResult.auth.getSession();
+      if(error)throw error;
+      if(!session){location.href="/login/";return;}
       const members=[...users.filter(u=>u.active!==false),...(!session.role?[]:[])];
       const admins=users.length?[]:[{displayName:"Responsable du projet",team:"Administration",username:"responsable"}];
       const list=[...members,...admins].filter((u,i,a)=>a.findIndex(x=>x.username===u.username)===i);
@@ -40,6 +43,7 @@
         return `<tr><td>${i+1}</td><td>${esc(u.displayName)}</td><td>${esc(u.team||"Administration")}</td><td>${accepted*10}</td><td>${accepted}</td><td>${pending}</td></tr>`;
       }).join("");
     }
+    initialize().catch(error=>{document.getElementById("scores").innerHTML=`<tr><td colspan="6">${esc(error.message||"Impossible de charger le classement.")}</td></tr>`;});
   </script>
 </body>
 </html>

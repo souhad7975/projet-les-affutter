@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Première inscription administrateur — Projet Les affûtés</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="auth-main">
+    <section class="auth-card">
+      <h1>Créer le premier compte administrateur</h1>
+      <p class="lead">Cette inscription n’est possible qu’une seule fois. Le code de configuration doit correspondre à la variable secrète définie dans Netlify.</p>
+      <form class="auth-form" id="admin-setup-form">
+        <label>Nom affiché<input name="displayName" required autocomplete="name"></label>
+        <label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
+        <label>Mot de passe (12 caractères minimum)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
+        <label>Code de première configuration<input name="setupToken" type="password" required autocomplete="off"></label>
+        <button class="form-button" type="submit">Créer mon compte admin</button>
+      </form>
+      <p class="auth-message" id="admin-setup-message" role="status"></p>
+      <p><a href="/admin-login/">Retour à la connexion administrateur</a></p>
+    </section>
+  </main>
+  <script src="/admin-setup.js"></script>
+</body>
+</html>

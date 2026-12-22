@@ -10,93 +10,30 @@
       <h1>Connexion utilisateur</h1>
       <p class="lead">Connecte-toi pour accéder au programme et envoyer les preuves de ton équipe.</p>
       <form class="auth-form" id="login-form">
-        <label>Nom d'utilisateur<input name="username" required autocomplete="username"></label>
-        <label>Mot de passe<input name="password" type="password" required minlength="12" autocomplete="current-password"></label>
+        <label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label>
+        <label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label>
         <button class="form-button" type="submit">Se connecter</button>
       </form>
-      <p class="auth-message" id="login-message"></p>
+      <p class="auth-message" id="login-message" role="status"></p>
       <p><button type="button" class="auth-switch" id="show-create">Pas encore de compte ? Créer un compte</button></p>
+      <p><a href="/admin-login/">Connexion administrateur</a></p>
     </section>
 
     <section class="auth-card" id="create-card" hidden>
       <h1>Créer un compte utilisateur</h1>
-      <p class="lead">Seules les personnes autorisées peuvent s'inscrire. Un compte désactivé ou supprimé ne peut pas être recréé avec le même nom.</p>
+      <p class="lead">Seules les personnes autorisées peuvent créer un compte. Utilise ton adresse e-mail personnelle.</p>
       <form class="auth-form" id="create-form">
-        <label>Personne assignée
-          <select name="username" id="assigned-select" required></select>
-        </label>
-        <label>Nom affiché<input name="displayName" id="display-name" required></label>
-        <label>Équipe
-          <select name="team" id="team-select" required>
-            <option value="Équipe Web">Équipe Web</option>
-            <option value="Équipe Backend">Équipe Backend</option>
-            <option value="Équipe Mobile">Équipe Mobile</option>
-          </select>
-        </label>
-        <label>Mot de passe (12 caractères minimum)<input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
-        <button class="form-button" type="submit">Créer le compte</button>
+        <label>Personne assignée<select name="username" id="assigned-select" required></select></label>
+        <label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
+        <label>Mot de passe (12 caractères minimum)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
+        <button class="form-button" type="submit">Créer mon compte</button>
       </form>
-      <p class="auth-message" id="create-message"></p>
+      <p class="auth-message" id="create-message" role="status"></p>
       <p><button type="button" class="auth-switch" id="show-login">Tu as déjà un compte ? Se connecter</button></p>
     </section>
   </main>
-  <script>
-    const AUTH_KEY="les-affutes-auth-v1";
-    const USERS_KEY="les-affutes-users-v1";
-    const assigned={
-      "cocou":"Cocou Fabrice Kpogo",
-      "david":"David Botcholi",
-      "darryl":"Darryl",
-      "gracia":"Gracia Etoh",
-      "germain":"Germain"
-    };
-    const defaults=[
-      {id:"admin",username:"responsable",displayName:"Responsable du projet",team:"Administration",role:"admin",password:"LesAffutes2026",active:true}
-    ];
-    function readUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY)||"[]");}catch{return [];}}
-    function allUsers(){const users=readUsers();return [...defaults,...users];}
-    function readSession(){try{return JSON.parse(localStorage.getItem(AUTH_KEY)||"null");}catch{return null;}}
-    function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-    const loginCard=document.getElementById("login-card");
-    const createCard=document.getElementById("create-card");
-    document.getElementById("show-create").onclick=()=>{loginCard.hidden=true;createCard.hidden=false;fillAssigned();};
-    document.getElementById("show-login").onclick=()=>{createCard.hidden=true;loginCard.hidden=false;};
-    function fillAssigned(){
-      const select=document.getElementById("assigned-select");
-      const used=new Set(allUsers().map(u=>u.username));
-      const options=Object.entries(assigned).filter(([username])=>!used.has(username)).map(([username,name])=>`<option value="${esc(username)}">${esc(name)} (@${esc(username)})</option>`).join("");
-      select.innerHTML=options||'<option value="">Aucun compte disponible</option>';
-      select.disabled=!options;
-      if(options){const first=select.value;document.getElementById("display-name").value=assigned[first]||"";}
-    }
-    document.getElementById("assigned-select").addEventListener("change",e=>{document.getElementById("display-name").value=assigned[e.target.value]||"";});
-    document.getElementById("login-form").addEventListener("submit",e=>{
-      e.preventDefault();
-      const data=new FormData(e.target);
-      const username=String(data.get("username")).trim().toLowerCase();
-      const password=String(data.get("password"));
-      const user=allUsers().find(u=>u.username===username&&u.active!==false);
-      if(!user||user.password!==password){document.getElementById("login-message").textContent="Identifiants incorrects ou compte désactivé.";return;}
-      localStorage.setItem(AUTH_KEY,JSON.stringify({name:user.displayName,username:user.username,team:user.team,role:user.role||"user"}));
-      location.href="/";
-    });
-    document.getElementById("create-form").addEventListener("submit",e=>{
-      e.preventDefault();
-      const data=new FormData(e.target);
-      const username=String(data.get("username")).trim().toLowerCase();
-      const displayName=String(data.get("displayName")).trim();
-      const team=String(data.get("team"));
-      const password=String(data.get("password"));
-      if(password.length<12){document.getElementById("create-message").textContent="Le mot de passe doit contenir au moins 12 caractères.";return;}
-      if(!assigned[username]){document.getElementById("create-message").textContent="Cette personne n'est pas autorisée.";return;}
-      const users=readUsers();
-      if(allUsers().some(u=>u.username===username)){document.getElementById("create-message").textContent="Ce compte existe déjà ou a été supprimé définitivement.";return;}
-      users.push({id:crypto.randomUUID(),username,displayName,team,role:"user",password,active:true});
-      localStorage.setItem(USERS_KEY,JSON.stringify(users));
-      localStorage.setItem(AUTH_KEY,JSON.stringify({name:displayName,username,team,role:"user"}));
-      location.href="/";
-    });
-    if(readSession())location.href="/";
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+  <script src="/auth-client.js"></script>
+  <script src="/login.js"></script>
 </body>
 </html>

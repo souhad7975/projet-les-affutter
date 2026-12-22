@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion administrateur — Projet Les affûtés</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="auth-main">
+    <section class="auth-card">
+      <h1>Connexion administrateur</h1>
+      <p class="lead">Connecte-toi avec l’adresse e-mail et le mot de passe admin configurés lors de la première inscription.</p>
+      <form class="auth-form" id="admin-login-form">
+        <label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label>
+        <label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="form-button" type="submit">Se connecter</button>
+      </form>
+      <p class="auth-message" id="admin-login-message" role="status"></p>
+      <p><a href="/admin-setup/">Créer le premier compte administrateur</a></p>
+      <p><a href="/login/">Connexion utilisateur</a> · <a href="/">Retour au programme</a></p>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+  <script src="/auth-client.js"></script>
+  <script src="/admin-login.js"></script>
+</body>
+</html>

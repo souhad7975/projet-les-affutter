@@ -35,9 +35,10 @@ const DATA = {
 };
 
 const KEY_DONE="les-affutes-done-v1";
-const KEY_AUTH="les-affutes-auth-v1";
 const KEY_PROOFS="les-affutes-proofs-v1";
 let done=readJSON(KEY_DONE,{});
+let authClient=null;
+let currentUser=null;
 
 function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback));}catch{return fallback;}}
 function writeJSON(key,value){localStorage.setItem(key,JSON.stringify(value));}
@@ -53,7 +54,7 @@ function card(t,index){
   const complete=!!done[t.code];
   const open=t.wait.every(code=>done[code]);
   const wait=t.wait.length?`<div class="wait">En attente de : ${t.wait.map(esc).join(", ")}</div>`:"";
-  const auth=readJSON(KEY_AUTH,null);
+  const auth=currentUser;
   let action;
   if(complete) action=`<span class="status ok">Terminée</span><button type="button" class="secondary" data-code="${t.code}">Annuler</button>`;
   else if(open) action=`<span class="status">À faire</span><button type="button" data-code="${t.code}">Marquer terminée</button>`;
@@ -83,7 +84,7 @@ function render(){
   const count=all.filter(t=>done[t.code]).length;
   const label=document.getElementById("progress-label");
   if(label)label.textContent=`${count} sur ${all.length} tâches terminées.`;
-  const auth=readJSON(KEY_AUTH,null);
+  const auth=currentUser;
   const authLink=document.getElementById("auth-link");
   const historyLink=document.getElementById("history-link");
   const leaderboardLink=document.getElementById("leaderboard-link");
@@ -95,31 +96,35 @@ function render(){
     if(historyLink)historyLink.hidden=auth.role!=="admin";
     if(adminUsersLink)adminUsersLink.hidden=auth.role!=="admin";
     if(leaderboardLink)leaderboardLink.hidden=false;
-    if(userLabel){userLabel.hidden=false;userLabel.textContent=`${auth.name} · ${auth.role==="admin"?"Administrateur":auth.team}`;}
+    if(userLabel){userLabel.hidden=false;userLabel.textContent=`${auth.display_name} · ${auth.role==="admin"?"Administrateur":auth.team}`;}
     if(logout)logout.hidden=false;
   }
 }
 
-document.addEventListener("click",e=>{
+document.addEventListener("click",async e=>{
   const button=e.target.closest("button[data-code]");
   if(button){
     const code=button.dataset.code;
     if(done[code])delete done[code];else done[code]=true;
     writeJSON(KEY_DONE,done);render();
   }
-  if(e.target.id==="logout-button"){localStorage.removeItem(KEY_AUTH);location.reload();}
+  if(e.target.id==="logout-button"&&authClient){
+    const {error}=await authClient.auth.signOut();
+    if(error){alert("La déconnexion a échoué.");return;}
+    location.href="/login/";
+  }
 });
 document.addEventListener("change",e=>{
   if(!e.target.matches("input[type=file][data-proof]"))return;
   const file=e.target.files[0];
   if(!file)return;
-  const auth=readJSON(KEY_AUTH,null);
+  const auth=currentUser;
   if(!auth){alert("Connecte-toi avant d'envoyer une preuve.");return;}
   if(file.size>3*1024*1024){alert("Fichier limité à 3 Mo.");e.target.value="";return;}
   const reader=new FileReader();
   reader.onload=()=>{
     const proofs=readJSON(KEY_PROOFS,[]);
-    proofs.push({id:crypto.randomUUID(),code:e.target.dataset.proof,name:auth.name,team:auth.team,fileName:file.name,mime:file.type,data:reader.result,status:"pending",createdAt:new Date().toISOString()});
+    proofs.push({id:crypto.randomUUID(),code:e.target.dataset.proof,name:auth.display_name,team:auth.team,fileName:file.name,mime:file.type,data:reader.result,status:"pending",createdAt:new Date().toISOString()});
     writeJSON(KEY_PROOFS,proofs);
     alert("Preuve enregistrée dans l'historique.");
   };
@@ -135,4 +140,32 @@ function closeMenu(){sidebar?.classList.remove("is-open");sidebar?.setAttribute(
 menu?.addEventListener("click",openMenu);closeButton?.addEventListener("click",closeMenu);backdrop?.addEventListener("click",closeMenu);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
 sidebar?.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeMenu));
-render();
+
+async function initialize() {
+  const accountState=document.getElementById("account-state");
+  try {
+    authClient=await createAffutesClient();
+    const {data:{session},error:sessionError}=await authClient.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(!session){location.replace("/login/");return;}
+    const {data:profile,error:profileError}=await authClient.from("profiles")
+      .select("id, username, display_name, team, role, active")
+      .eq("id",session.user.id)
+      .single();
+    if(profileError)throw profileError;
+    if(!profile.active){
+      await authClient.auth.signOut();
+      location.replace("/login/");
+      return;
+    }
+    currentUser=profile;
+    accountState.textContent=profile.role==="admin"
+      ? `Session administrateur active pour ${profile.display_name}.`
+      : `Session active · équipe ${profile.team}.`;
+    render();
+  } catch(error) {
+    accountState.textContent=error.message||"Impossible de vérifier la session.";
+    document.getElementById("auth-link").hidden=false;
+  }
+}
+initialize();
