@@ -1,6 +1,6 @@
 :root {
-  --bg:#f3f6fb; --card:#fff; --ink:#15243a; --muted:#5d6d82;
-  --line:#dfe6ef; --acc:#2756c8; --acc2:#edf3ff; --late:#b42318;
+  --bg:#f2f5ed; --card:#fff; --ink:#18332b; --muted:#607367;
+  --line:#dfe7dc; --acc:#176b52; --acc2:#eaf4ef; --late:#b42318;
   --ok:#087443; --shadow:0 12px 30px rgba(20,40,75,.08);
   --shadow-soft:0 4px 14px rgba(20,40,75,.06);
   color-scheme:light;
@@ -8,7 +8,7 @@
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; scroll-padding-top:70px; }
 body {
-  margin:0; background:radial-gradient(ellipse at 12% 0%,rgba(39,86,200,.07),transparent 34%),var(--bg);
+  margin:0; background:radial-gradient(ellipse at 12% 0%,rgba(23,107,82,.08),transparent 34%),var(--bg);
   color:var(--ink); font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 a { color:var(--acc); text-underline-offset:3px; }
@@ -35,7 +35,7 @@ body.sidebar-open { overflow:hidden; }
 .sidebar-links a { display:flex; min-height:46px; align-items:center; padding:10px 12px; border-radius:10px; color:var(--ink); font-weight:650; text-decoration:none; }
 .sidebar-links a:hover { background:var(--acc2); color:var(--acc); }
 main,.auth-main,.history-main { max-width:1120px; margin:auto; padding:28px 20px 72px; }
-.hero { position:relative; overflow:hidden; padding:38px 40px; border:1px solid rgba(255,255,255,.18); border-radius:22px; background:linear-gradient(125deg,#142c53 0%,#214ca5 58%,#356be0 100%); box-shadow:var(--shadow); color:#fff; }
+.hero { position:relative; overflow:hidden; padding:38px 40px; border:1px solid rgba(255,255,255,.18); border-radius:22px; background:linear-gradient(125deg,#153b2f 0%,#176b52 58%,#2e9272 100%); box-shadow:var(--shadow); color:#fff; }
 .hero:after { position:absolute; right:-60px; top:-130px; width:340px; height:340px; border:1px solid rgba(255,255,255,.14); border-radius:50%; content:""; }
 .hero h1 { position:relative; z-index:1; margin:0 0 10px; color:#fff; font-size:clamp(30px,5vw,46px); line-height:1.15; }
 .hero p { position:relative; z-index:1; max-width:700px; margin:0; color:rgba(255,255,255,.82); }
@@ -65,6 +65,16 @@ code { background:var(--acc2); color:var(--acc); border-radius:5px; padding:1px 
 .auth-card h1 { margin:0 0 8px; } .auth-form { display:grid; gap:15px; } .auth-form label { display:grid; gap:7px; font-weight:650; } .auth-form input { min-height:44px; padding:11px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; } .auth-message { min-height:22px; color:var(--late); }
 .history-record { padding:20px; margin:12px 0; } .history-meta { color:var(--muted); font-size:13px; } .history-actions { display:flex; gap:8px; margin-top:10px; }
 .history-record img { display:block; max-width:100%; max-height:360px; border:1px solid var(--line); border-radius:8px; }
+.history-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.table-scroll { width:100%; overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+.leaderboard-table { width:100%; min-width:760px; border-collapse:collapse; }
+.leaderboard-table th,.leaderboard-table td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+.leaderboard-table th { color:var(--muted); font-size:13px; }
+.account-entry { display:grid; grid-template-columns:1fr auto; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); }
+.account-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.account-actions button { min-height:36px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; cursor:pointer; }
+.account-actions .danger { color:var(--late); border-color:var(--late); }
+.auth-switch { border:0; background:none; color:var(--acc); font:inherit; text-decoration:underline; cursor:pointer; }
 footer { margin-top:50px; padding:0 16px 24px; color:var(--muted); font-size:13px; text-align:center; }
 @media(max-width:700px) {
   header.top .in { padding:8px 12px; } main,.auth-main,.history-main { padding:18px 14px 48px; }

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classement — Projet Les affûtés</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <div class="hero"><h1>Classement des points</h1><p>Les points sont attribués après validation des preuves.</p></div>
+    <section>
+      <h2>Scores</h2>
+      <div class="table-scroll">
+        <table class="leaderboard-table">
+          <thead><tr><th>Rang</th><th>Membre</th><th>Équipe</th><th>Score net</th><th>Validé</th><th>En attente</th></tr></thead>
+          <tbody id="scores"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    const USERS="les-affutes-users-v1";
+    const AUTH="les-affutes-auth-v1";
+    const PROOFS="les-affutes-proofs-v1";
+    const DONE="les-affutes-done-v1";
+    function read(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch{return d;}}
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const users=read(USERS,[]);
+    const proofs=read(PROOFS,[]);
+    const done=read(DONE,{});
+    const session=read(AUTH,null);
+    if(!session){location.href="/login/";}else{
+      const names=["Cocou","David","Darryl","Gracia","Germain","Responsable"];
+      const members=[...users.filter(u=>u.active!==false),...(!session.role?[]:[])];
+      const admins=users.length?[]:[{displayName:"Responsable du projet",team:"Administration",username:"responsable"}];
+      const list=[...members,...admins].filter((u,i,a)=>a.findIndex(x=>x.username===u.username)===i);
+      list.sort((a,b)=>String(a.displayName).localeCompare(String(b.displayName)));
+      document.getElementById("scores").innerHTML=list.map((u,i)=>{
+        const accepted=proofs.filter(p=>p.name===u.displayName&&p.status==="accepted").length;
+        const pending=proofs.filter(p=>p.name===u.displayName&&p.status==="pending").length;
+        return `<tr><td>${i+1}</td><td>${esc(u.displayName)}</td><td>${esc(u.team||"Administration")}</td><td>${accepted*10}</td><td>${accepted}</td><td>${pending}</td></tr>`;
+      }).join("");
+    }
+  </script>
+</body>
+</html>

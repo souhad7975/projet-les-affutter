@@ -7,29 +7,38 @@
 <body>
   <main class="history-main">
     <div class="history-top"><h1>Historique des preuves</h1><a class="form-button" href="/">Retour</a></div>
+    <p class="lead">Les travaux vérifiés, validés ou refusés, du plus récent au plus ancien.</p>
+    <div id="history-message" class="auth-message"></div>
     <div id="history-list"></div>
   </main>
   <script>
-    const KEY="les-affutes-proofs-v1";
-    let proofs=JSON.parse(localStorage.getItem(KEY)||"[]");
+    const PROOFS="les-affutes-proofs-v1";
+    const AUTH="les-affutes-auth-v1";
+    let proofs=JSON.parse(localStorage.getItem(PROOFS)||"[]");
+    function auth(){try{return JSON.parse(localStorage.getItem(AUTH)||"null");}catch{return null;}}
     function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    function formatDate(v){return new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v));}
     function render(){
-      document.getElementById("history-list").innerHTML=proofs.length?proofs.map(p=>`
-        <article class="history-record">
-          <h2>${esc(p.code)} — ${esc(p.fileName)}</h2>
-          <p class="history-meta">${esc(p.name)} · ${esc(p.team)} · ${esc(p.status)}</p>
+      const user=auth();
+      if(!user||user.role!=="admin"){document.getElementById("history-message").textContent="Cette page est réservée à l'administrateur.";return;}
+      const rows=[...proofs].reverse();
+      document.getElementById("history-list").innerHTML=rows.length?rows.map(p=>`
+        <article class="history-record" data-id="${esc(p.id)}">
+          <div class="history-top"><h2>${esc(p.code)} — ${esc(p.fileName)}</h2><span class="history-meta">${formatDate(p.createdAt)}</span></div>
+          <p class="history-meta">${esc(p.name)} · ${esc(p.team)} · Statut : ${esc(p.status)}</p>
           ${p.mime?.startsWith("image/")?`<img src="${p.data}" alt="Preuve ${esc(p.code)}">`:`<a href="${p.data}" download="${esc(p.fileName)}">Télécharger la preuve</a>`}
-          <div class="history-actions">
-            <button class="history-action" data-id="${p.id}" data-status="accepted">Valider</button>
-            <button class="history-action" data-id="${p.id}" data-status="refused">Refuser</button>
-          </div>
+          ${p.status==="pending"?`<div class="history-actions">
+            <button class="history-action" data-status="accepted">Valider</button>
+            <button class="history-action" data-status="refused">Refuser</button>
+          </div>`:""}
         </article>`).join(""):"<div class=\"panel\">Aucune preuve envoyée.</div>";
     }
     document.addEventListener("click",e=>{
-      const b=e.target.closest("button[data-id]");
+      const b=e.target.closest("button[data-status]");
       if(!b)return;
-      const proof=proofs.find(p=>p.id===b.dataset.id);
-      if(proof){proof.status=b.dataset.status;localStorage.setItem(KEY,JSON.stringify(proofs));render();}
+      const record=b.closest("[data-id]");
+      const proof=proofs.find(p=>p.id===record.dataset.id);
+      if(proof){proof.status=b.dataset.status;proof.reviewedAt=new Date().toISOString();localStorage.setItem(PROOFS,JSON.stringify(proofs));render();}
     });
     render();
   </script>

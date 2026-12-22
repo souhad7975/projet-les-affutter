@@ -20,4 +20,9 @@ Ouvrir http://localhost:4173.
 
 ## Limite actuelle
 
-Cette version utilise `localStorage` : comptes, preuves et validations sont conservés seulement dans le navigateur de l'appareil. Pour un partage entre plusieurs utilisateurs, il faut ajouter Netlify Identity/Blobs ou une base de données.
+Cette version utilise `localStorage` : comptes, preuves, historique et validations sont conservés dans le navigateur de l'appareil. Pour un vrai espace partagé entre plusieurs utilisateurs, il faut ajouter une base de données ou un service d'authentification.
+
+## Compte administrateur de démonstration
+
+- Nom d'utilisateur : `responsable`
+- Mot de passe : `LesAffutes2026`

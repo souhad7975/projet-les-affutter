@@ -86,12 +86,16 @@ function render(){
   const auth=readJSON(KEY_AUTH,null);
   const authLink=document.getElementById("auth-link");
   const historyLink=document.getElementById("history-link");
+  const leaderboardLink=document.getElementById("leaderboard-link");
+  const adminUsersLink=document.getElementById("admin-users-link");
   const userLabel=document.getElementById("user-label");
   const logout=document.getElementById("logout-button");
   if(auth){
     if(authLink)authLink.hidden=true;
-    if(historyLink)historyLink.hidden=false;
-    if(userLabel){userLabel.hidden=false;userLabel.textContent=`${auth.name} · ${auth.team}`;}
+    if(historyLink)historyLink.hidden=auth.role!=="admin";
+    if(adminUsersLink)adminUsersLink.hidden=auth.role!=="admin";
+    if(leaderboardLink)leaderboardLink.hidden=false;
+    if(userLabel){userLabel.hidden=false;userLabel.textContent=`${auth.name} · ${auth.role==="admin"?"Administrateur":auth.team}`;}
     if(logout)logout.hidden=false;
   }
 }

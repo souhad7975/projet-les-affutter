@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comptes — Projet Les affûtés</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="history-main">
+    <div class="history-top"><h1>Comptes et utilisateurs</h1><a class="form-button" href="/">Retour</a></div>
+    <p class="lead">Créer, modifier, désactiver ou supprimer définitivement un compte utilisateur.</p>
+    <div id="access-message" class="auth-message"></div>
+    <section id="admin-content" hidden>
+      <h2>Créer un compte utilisateur</h2>
+      <form class="auth-card auth-form" id="create-user">
+        <label>Nom affiché<input name="displayName" required></label>
+        <label>Nom d'utilisateur<input name="username" required pattern="[a-z0-9_-]+"></label>
+        <label>Équipe<select name="team"><option>Équipe Web</option><option>Équipe Backend</option><option>Équipe Mobile</option></select></label>
+        <label>Mot de passe provisoire<input name="password" type="password" minlength="12" required></label>
+        <button class="form-button" type="submit">Créer le compte</button>
+      </form>
+      <h2>Comptes existants</h2>
+      <div id="accounts"></div>
+    </section>
+  </main>
+  <script>
+    const AUTH="les-affutes-auth-v1",USERS="les-affutes-users-v1";
+    function read(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch{return d;}}
+    function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    let users=read(USERS,[]);
+    const session=read(AUTH,null);
+    if(!session||session.role!=="admin"){document.getElementById("access-message").textContent="Cette page est réservée à l'administrateur.";}
+    else{document.getElementById("admin-content").hidden=false;render();}
+    function save(){localStorage.setItem(USERS,JSON.stringify(users));render();}
+    function render(){
+      document.getElementById("accounts").innerHTML=users.length?users.map(u=>`
+        <article class="panel account-entry">
+          <div><b>${esc(u.displayName)}</b> (@${esc(u.username)})<br><span class="history-meta">${esc(u.team)} · ${u.active?"Actif":"Désactivé"}</span></div>
+          <div class="account-actions">
+            <button data-action="edit" data-id="${esc(u.id)}">Modifier</button>
+            <button data-action="toggle" data-id="${esc(u.id)}">${u.active?"Désactiver":"Activer"}</button>
+            <button class="danger" data-action="delete" data-id="${esc(u.id)}">Supprimer</button>
+          </div>
+        </article>`).join(""):"<div class=\"panel\">Aucun compte utilisateur.</div>";
+    }
+    document.getElementById("create-user").addEventListener("submit",e=>{
+      e.preventDefault();const d=new FormData(e.target),username=String(d.get("username")).toLowerCase();
+      if(String(d.get("password")).length<12){alert("12 caractères minimum.");return;}
+      if(users.some(u=>u.username===username)){alert("Ce nom d'utilisateur existe déjà.");return;}
+      users.push({id:crypto.randomUUID(),username,displayName:String(d.get("displayName")).trim(),team:String(d.get("team")),password:String(d.get("password")),role:"user",active:true});
+      e.target.reset();save();
+    });
+    document.addEventListener("click",e=>{
+      const b=e.target.closest("button[data-action]");if(!b)return;
+      const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
+      if(b.dataset.action==="toggle"){u.active=!u.active;save();}
+      if(b.dataset.action==="delete"){if(confirm(`Supprimer définitivement ${u.displayName} ?`)){users=users.filter(x=>x.id!==u.id);save();}}
+      if(b.dataset.action==="edit"){
+        const name=prompt("Nom affiché",u.displayName);if(name!==null&&name.trim()){u.displayName=name.trim();}
+        const password=prompt("Nouveau mot de passe (laisser vide pour ne pas changer)");
+        if(password){if(password.length<12){alert("12 caractères minimum.");return;}u.password=password;}
+        save();
+      }
+    });
+  </script>
+</body>
+</html>

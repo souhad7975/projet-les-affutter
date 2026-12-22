@@ -10,3 +10,13 @@
   from = "/history"
   to = "/history/"
   status = 301
+
+[[redirects]]
+  from = "/leaderboard"
+  to = "/leaderboard/"
+  status = 301
+
+[[redirects]]
+  from = "/admin-users"
+  to = "/admin-users/"
+  status = 301
